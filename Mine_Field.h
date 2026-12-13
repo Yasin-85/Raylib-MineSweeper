@@ -9,7 +9,7 @@ class Mine_Field
 private:
 
 	std::vector<std::vector<Tile>> field;
-	//num_row and num_column are not 0 based index so remember to -1 them
+	// num_row and num_column are not 0 based index so remember to -1 them
 	int num_row, num_column;
 	int mine_count;
 

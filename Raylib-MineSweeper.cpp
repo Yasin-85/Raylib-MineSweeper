@@ -7,14 +7,14 @@ int main()
 
 	while (!WindowShouldClose())
 	{
-		//update
+		// update
 
 
 
 
 
 
-		//draw
+		// draw
 		BeginDrawing();
 
 		ClearBackground(RAYWHITE);
