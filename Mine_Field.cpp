@@ -73,6 +73,7 @@ void Mine_Field::random_mine_placement()
 
         field[row][column].set_is_mine(true);
         
+        // incrementing adjacent tile's mine count
         for (int j = -1; j < 2; j++)
         {
             for (int k = -1; k < 2; k++)
