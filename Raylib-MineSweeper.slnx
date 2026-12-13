@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Raylib-MineSweeper.vcxproj" />
+  <Project Path="Raylib-MineSweeper.vcxproj" Id="8e6e49d9-29de-4489-8ec3-017583c4f380" />
 </Solution>
