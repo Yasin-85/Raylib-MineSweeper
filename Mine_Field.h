@@ -24,7 +24,7 @@ public:
 	void set_num_column(int columns);
 	void set_mine_count(int mines);
 
-	void random_mine_placement();
+	void random_mine_placement(int revealed_rew, int revealed_column);
 
 	Mine_Field(int row, int column, int mines);
 

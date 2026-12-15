@@ -1,4 +1,5 @@
 #include <raylib.h>
+#include <iostream>
 
 int main()
 {
@@ -8,9 +9,6 @@ int main()
 	while (!WindowShouldClose())
 	{
 		// update
-
-
-
 
 
 
