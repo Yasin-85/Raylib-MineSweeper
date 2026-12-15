@@ -57,6 +57,29 @@ void Mine_Field::set_mine_count(int mines)
 
 // ================================================================================================
 
+void Mine_Field::cycle_around_tile(int row, int column, std::function<void(int row, int column)> lambda_function)
+{
+	for (int i = -1; i < 2; i++)
+	{
+		for (int j = -1; j < 2; j++)
+		{
+			// the mine itself
+			if (i == 0 && j == 0)
+				continue;
+
+			// row out of bounds
+			if (row + i >= num_row || row + i < 0)
+				continue;
+
+			// column out of bounds
+			if (column + j >= num_column || column + j < 0)
+				continue;
+
+			lambda_function(row + i, column + j);
+		}
+	}
+}
+
 void Mine_Field::random_mine_placement(int revealed_row, int revealed_column)
 {
 	// calculating the different ranges between the revealed tile and how many mines each side should have
@@ -103,59 +126,42 @@ void Mine_Field::random_mine_placement(int revealed_row, int revealed_column)
 		field[row][column].set_is_mine(true);
 
 		// incrementing adjacent tile's mine count
-		for (int j = -1; j < 2; j++)
+		cycle_around_tile(row, column, [this](int row, int column) {this->field[row][column].increment_adjacent_mines();});
+
+		// second half of the mines from (revealed_row, revealed_column) to (num_row, num_column)
+		for (int i = 0; i < mine_count - devided_mine_count; i++)
 		{
-			for (int k = -1; k < 2; k++)
-			{
-				// the mine itself
-				if (j == 0 && k == 0)
-					continue;
+			int row = sequence2[i] / num_column;
+			int column = sequence2[i] % num_column;
 
-				// row out of bounds
-				if (row + j >= num_row || row + j < 0)
-					continue;
+			field[row][column].set_is_mine(true);
 
-				// column out of bounds
-				if (column + k >= num_column || column + k < 0)
-					continue;
-
-				field[row + j][column + k].increment_adjacent_mines();
-			}
+			// incrementing adjacent tile's mine count
+			cycle_around_tile(row, column, [this](int row, int column) {this->field[row][column].increment_adjacent_mines();});
 		}
-	}
 
-	// second half of the mines from (revealed_row, revealed_column) to (num_row, num_column)
-	for (int i = 0; i < mine_count - devided_mine_count; i++)
+		UnloadRandomSequence(sequence1);
+		UnloadRandomSequence(sequence2);
+	}
+}
+
+void Mine_Field::reveal_tile(int row, int column)
+{
+	Tile& tile = field[row][column];
+
+	if (tile.get_is_revealed() == true)
+		return;
+
+	tile.set_is_revelaed(true);
+
+	if (tile.get_is_mine())
 	{
-		int row = sequence2[i] / num_column;
-		int column = sequence2[i] % num_column;
-
-		field[row][column].set_is_mine(true);
-
-		// incrementing adjacent tile's mine count
-		for (int j = -1; j < 2; j++)
-		{
-			for (int k = -1; k < 2; k++)
-			{
-				// the mine itself
-				if (j == 0 && k == 0)
-					continue;
-
-				// row out of bounds
-				if (row + j >= num_row || row + j < 0)
-					continue;
-
-				// column out of bounds
-				if (column + k >= num_column || column + k < 0)
-					continue;
-
-				field[row + j][column + k].increment_adjacent_mines();
-			}
-		}
+		// game over logic
 	}
-
-	UnloadRandomSequence(sequence1);
-	UnloadRandomSequence(sequence2);
+	else if (tile.get_adjacent_mines() == 0)
+	{
+		cycle_around_tile(row, column, [this](int row, int column) {this->reveal_tile(row, column);});
+	}
 }
 
 // ================================================================================================

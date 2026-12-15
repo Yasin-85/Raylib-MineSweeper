@@ -12,7 +12,7 @@ private:
 public:
 
 	int get_adjacent_mines();
-	bool get_is_mnine();
+	bool get_is_mine();
 	bool get_is_flagged();
 	bool get_is_revealed();
 

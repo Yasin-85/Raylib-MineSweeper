@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <functional>
 
 #include "Tile.h"
 
@@ -24,7 +25,9 @@ public:
 	void set_num_column(int columns);
 	void set_mine_count(int mines);
 
+	void cycle_around_tile(int row, int column, std::function<void(int row, int column)> lambda_function);
 	void random_mine_placement(int revealed_rew, int revealed_column);
+	void reveal_tile(int row, int column); 
 
 	Mine_Field(int row, int column, int mines);
 

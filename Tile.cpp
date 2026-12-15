@@ -7,7 +7,7 @@ int Tile::get_adjacent_mines()
 	return adjacent_mines;
 }
 
-bool Tile::get_is_mnine()
+bool Tile::get_is_mine()
 {
 	return is_mine;
 }
