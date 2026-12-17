@@ -14,6 +14,8 @@ private:
 	int num_row, num_column;
 	int mine_count;
 
+	Texture2D tile_texture[11]; // 0 is blank, 9 is mine, 10 is un revealed
+
 public:
 
 	const std::vector<std::vector<Tile>>& get_field();
@@ -27,7 +29,10 @@ public:
 
 	void cycle_around_tile(int row, int column, std::function<void(int row, int column)> lambda_function);
 	void random_mine_placement(int revealed_rew, int revealed_column);
-	void reveal_tile(int row, int column); 
+	void reveal_tile(int row, int column);
+
+	// draw functions
+	void draw_tile(int row, int column);
 
 	Mine_Field(int row, int column, int mines);
 

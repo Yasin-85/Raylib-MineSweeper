@@ -166,6 +166,13 @@ void Mine_Field::reveal_tile(int row, int column)
 
 // ================================================================================================
 
+void Mine_Field::draw_tile(int row, int column)
+{
+
+}
+
+// ================================================================================================
+
 Mine_Field::Mine_Field(int row, int column, int mines)
 {
 	set_num_row(row);
