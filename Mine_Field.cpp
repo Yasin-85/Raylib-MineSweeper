@@ -82,85 +82,91 @@ void Mine_Field::cycle_around_tile(int row, int column, std::function<void(int r
 
 void Mine_Field::random_mine_placement(int revealed_row, int revealed_column)
 {
-	// calculating the different ranges between the revealed tile and how many mines each side should have
-	int revealed_index = revealed_row * num_column + revealed_column;
-	int total_tiles = num_row * num_column;
+	std::vector<int> available_tiles;
 
-	int first_range_size = revealed_index;
-	int second_range_size = total_tiles - revealed_index - 1;
-
-	// using max because the first range must have at least some amount to allow the second range handle the rest for example
-	// you have 10 mines, and the second range has room for only 7, You must put at least 3 mines in the first range.
-	int min_first_mine = std::max(0, mine_count - second_range_size);
-
-	// must not exceed the amount of total mines or how much the first range can handle
-	int max_mines_first = std::min(mine_count, first_range_size);
-
-	// devide the mines between the two sections (before revealed tile and after it)
-	int devided_mine_count = GetRandomValue(min_first_mine, max_mines_first);
-
-	// loading sequences
-	int* sequence1 = nullptr;
-	int* sequence2 = nullptr;
-
-	if (devided_mine_count > 0)
-		sequence1 = LoadRandomSequence(devided_mine_count, 0, revealed_index - 1);
-
-	if (mine_count - devided_mine_count > 0)
-		sequence2 = LoadRandomSequence(mine_count - devided_mine_count, revealed_index + 1, total_tiles - 1);
-
-	// checking to see if loading random sequence has failed or no
-	if (sequence1 == nullptr && devided_mine_count > 0 || sequence2 == nullptr && mine_count - devided_mine_count > 0)
+	// going through every tile in the field
+	for (int row = 0; row < num_row; row++)
 	{
-		UnloadRandomSequence(sequence1);
-		UnloadRandomSequence(sequence2);
-		throw std::runtime_error("random sequence loader failed");
+		for (int column = 0; column < num_column; column++)
+		{
+			// skipping the revealed tile and all tiles around it to guarantee the first tile has 0 adjacent mines
+			if (std::abs(row - revealed_row) <= 1 &&
+				std::abs(column - revealed_column) <= 1)
+				continue;
+
+			// converting the row and column into a single index and adding it to the available tiles
+			available_tiles.push_back(row * num_column + column);
+		}
 	}
 
-	// first half of the mines from (0, 0) to (revealed_row, revealed_column)
-	for (int i = 0; i < devided_mine_count; i++)
+	if (mine_count > available_tiles.size())
+		throw std::runtime_error("not enough available tiles");
+
+	int* sequence = LoadRandomSequence(mine_count, 0, static_cast<int>(available_tiles.size()) - 1);
+
+	if (sequence == nullptr)
+		throw std::runtime_error("random sequence loader failed");
+
+	for (int i = 0; i < mine_count; i++)
 	{
-		int row = sequence1[i] / num_column;
-		int column = sequence1[i] % num_column;
+		// using the random index to get the actual tile index from the available tiles list
+		int tile_index = available_tiles[sequence[i]];
+
+		int row = tile_index / num_column;
+		int column = tile_index % num_column;
 
 		field[row][column].set_is_mine(true);
 
 		// incrementing adjacent tile's mine count
 		cycle_around_tile(row, column, [this](int row, int column) {this->field[row][column].increment_adjacent_mines();});
-
-		// second half of the mines from (revealed_row, revealed_column) to (num_row, num_column)
-		for (int i = 0; i < mine_count - devided_mine_count; i++)
-		{
-			int row = sequence2[i] / num_column;
-			int column = sequence2[i] % num_column;
-
-			field[row][column].set_is_mine(true);
-
-			// incrementing adjacent tile's mine count
-			cycle_around_tile(row, column, [this](int row, int column) {this->field[row][column].increment_adjacent_mines();});
-		}
-
-		UnloadRandomSequence(sequence1);
-		UnloadRandomSequence(sequence2);
 	}
+
+	UnloadRandomSequence(sequence);
+
+	reveal_tile(revealed_row, revealed_column);
 }
 
 void Mine_Field::reveal_tile(int row, int column)
 {
-	Tile& tile = field[row][column];
+	// creating a queue to store tiles that need to be revealed
+	std::queue<Vector2> tiles_to_reveal;
 
-	if (tile.get_is_revealed() == true)
-		return;
+	// adding the initially selected tile to the queue
+	tiles_to_reveal.push({ (float)column, (float)row });
 
-	tile.set_is_revelaed(true);
-
-	if (tile.get_is_mine())
+	// going through the queue until there are no more tiles to reveal
+	while (!tiles_to_reveal.empty())
 	{
-		// game over logic
-	}
-	else if (tile.get_adjacent_mines() == 0)
-	{
-		cycle_around_tile(row, column, [this](int row, int column) {this->reveal_tile(row, column);});
+		// getting the next tile from the queue
+		Vector2 current_tile = tiles_to_reveal.front();
+		tiles_to_reveal.pop();
+
+		int current_row = (int)current_tile.y;
+		int current_column = (int)current_tile.x;
+
+		Tile& tile = field[current_row][current_column];
+
+		if (tile.get_is_revealed())
+			continue;
+
+		tile.set_is_revelaed(true);
+
+		if (tile.get_is_mine())
+		{
+			// game over logic
+			continue;
+		}
+
+		if (tile.get_adjacent_mines() == 0)
+		{
+			// adding all neighbouring tiles to the queue
+			cycle_around_tile(current_row, current_column,[this, &tiles_to_reveal](int row, int column)
+				{
+					Tile& tile = field[row][column];
+					if (!tile.get_is_revealed())
+						tiles_to_reveal.push({ (float)column, (float)row });
+				});
+		}
 	}
 }
 
@@ -168,10 +174,103 @@ void Mine_Field::reveal_tile(int row, int column)
 
 void Mine_Field::draw_tile(int row, int column)
 {
+	Tile& tile = field[row][column];
+	int pos_x = 16 * column;
+	int pos_y = 16 * row;
+
+	if (!tile.get_is_revealed())
+	{
+		DrawTexture(tile_texture[11], pos_x, pos_y, WHITE);
+		return;
+	}
+
+	if (tile.get_is_mine())
+	{
+		DrawTexture(tile_texture[9], pos_x, pos_y, WHITE);
+		return;
+	}
+
+	switch (tile.get_adjacent_mines())
+	{
+	case 0:
+		DrawTexture(tile_texture[0], pos_x, pos_y, WHITE);
+		return;
+
+	case 1:
+		DrawTexture(tile_texture[1], pos_x, pos_y, WHITE);
+		return;
+
+	case 2:
+		DrawTexture(tile_texture[2], pos_x, pos_y, WHITE);
+		return;
+
+	case 3:
+		DrawTexture(tile_texture[3], pos_x, pos_y, WHITE);
+		return;
+
+	case 4:
+		DrawTexture(tile_texture[4], pos_x, pos_y, WHITE);
+		return;
+
+	case 5:
+		DrawTexture(tile_texture[5], pos_x, pos_y, WHITE);
+		return;
+
+	case 6:
+		DrawTexture(tile_texture[6], pos_x, pos_y, WHITE);
+		return;
+
+	case 7:
+		DrawTexture(tile_texture[7], pos_x, pos_y, WHITE);
+		return;
+
+	case 8:
+		DrawTexture(tile_texture[8], pos_x, pos_y, WHITE);
+		return;
+
+	default:
+		throw std::runtime_error("invalid adjacent mines count");
+		break;
+	}
 
 }
 
+void Mine_Field::draw_field()
+{
+	for (int i = 0; i < num_row; i++)
+	{
+		for (int j = 0; j < num_column; j++)
+		{
+			draw_tile(i, j);
+		}
+	}
+}
+
 // ================================================================================================
+
+void Mine_Field::load_textures()
+{
+	tile_texture[0] = LoadTexture("Graphics/empty0.png");
+	tile_texture[1] = LoadTexture("Graphics/empty1.png");
+	tile_texture[2] = LoadTexture("Graphics/empty2.png");
+	tile_texture[3] = LoadTexture("Graphics/empty3.png");
+	tile_texture[4] = LoadTexture("Graphics/empty4.png");
+	tile_texture[5] = LoadTexture("Graphics/empty5.png");
+	tile_texture[6] = LoadTexture("Graphics/empty6.png");
+	tile_texture[7] = LoadTexture("Graphics/empty7.png");
+	tile_texture[8] = LoadTexture("Graphics/empty8.png");
+	tile_texture[9] = LoadTexture("Graphics/mine.png");
+	tile_texture[10] = LoadTexture("Graphics/flag.png");
+	tile_texture[11] = LoadTexture("Graphics/default.png");
+}
+
+void Mine_Field::unload_textures()
+{
+	for (int i = 0; i < 12; i++)
+	{
+		UnloadTexture(tile_texture[i]);
+	}
+}
 
 Mine_Field::Mine_Field(int row, int column, int mines)
 {
@@ -179,10 +278,17 @@ Mine_Field::Mine_Field(int row, int column, int mines)
 	set_num_column(column);
 	set_mine_count(mines);
 
-	field.reserve(row);
+	field.resize(row);
 
 	for (auto& v : field)
 	{
-		v.reserve(column);
+		v.resize(column);
 	}
+
+	load_textures();
+}
+
+Mine_Field::~Mine_Field()
+{
+	unload_textures();
 }

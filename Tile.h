@@ -23,6 +23,6 @@ public:
 
 	void increment_adjacent_mines();
 
-	Tile(int mines, bool new_is_mine);
+	Tile() = default;
 
 };

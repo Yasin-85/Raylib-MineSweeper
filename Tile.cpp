@@ -56,9 +56,3 @@ void Tile::increment_adjacent_mines()
 }
 
 // ================================================================================================
-
-Tile::Tile(int mines, bool new_is_mine)
-{
-	set_adjacent_mines(mines);
-	set_is_mine(new_is_mine);
-}

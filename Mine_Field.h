@@ -2,6 +2,8 @@
 
 #include <vector>
 #include <functional>
+#include <raylib.h>
+#include <queue>
 
 #include "Tile.h"
 
@@ -14,7 +16,7 @@ private:
 	int num_row, num_column;
 	int mine_count;
 
-	Texture2D tile_texture[11]; // 0 is blank, 9 is mine, 10 is un revealed
+	Texture2D tile_texture[12]; // 0 is blank, 9 is mine, 10 is flag, 11 is unrevealed
 
 public:
 
@@ -33,7 +35,11 @@ public:
 
 	// draw functions
 	void draw_tile(int row, int column);
+	void draw_field();
 
+	void load_textures();
+	void unload_textures();
 	Mine_Field(int row, int column, int mines);
+	~Mine_Field();
 
 };
