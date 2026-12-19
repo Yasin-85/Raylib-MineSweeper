@@ -32,6 +32,7 @@ public:
 	void cycle_around_tile(int row, int column, std::function<void(int row, int column)> lambda_function);
 	void random_mine_placement(int revealed_rew, int revealed_column);
 	void reveal_tile(int row, int column);
+	void flag_tile(int row, int column);
 
 	// draw functions
 	void draw_tile(int row, int column);

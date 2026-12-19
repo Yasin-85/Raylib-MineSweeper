@@ -128,6 +128,10 @@ void Mine_Field::random_mine_placement(int revealed_row, int revealed_column)
 
 void Mine_Field::reveal_tile(int row, int column)
 {
+	// skip on being flagged or already revealed
+	if (field[row][column].get_is_flagged() || field[row][column].get_is_revealed())
+		return;
+
 	// creating a queue to store tiles that need to be revealed
 	std::queue<Vector2> tiles_to_reveal;
 
@@ -170,6 +174,16 @@ void Mine_Field::reveal_tile(int row, int column)
 	}
 }
 
+void Mine_Field::flag_tile(int row, int column)
+{
+	Tile& tile = field[row][column];
+
+	if (tile.get_is_revealed())
+		return;
+
+	tile.flip_flag_bool();
+}
+
 // ================================================================================================
 
 void Mine_Field::draw_tile(int row, int column)
@@ -177,6 +191,12 @@ void Mine_Field::draw_tile(int row, int column)
 	Tile& tile = field[row][column];
 	int pos_x = 16 * column;
 	int pos_y = 16 * row;
+
+	if (tile.get_is_flagged())
+	{
+		DrawTexture(tile_texture[10], pos_x, pos_y, WHITE);
+		return;
+	}
 
 	if (!tile.get_is_revealed())
 	{

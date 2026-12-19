@@ -50,6 +50,11 @@ void Tile::set_is_revelaed(bool new_is_revealed = 0)
 
 // ================================================================================================
 
+void Tile::flip_flag_bool()
+{
+	is_flagged = not is_flagged;
+}
+
 void Tile::increment_adjacent_mines()
 {
 	set_adjacent_mines(adjacent_mines + 1);

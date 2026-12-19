@@ -21,6 +21,7 @@ public:
 	void set_is_flagged(bool new_is_flagged);
 	void set_is_revelaed(bool new_is_revealed);
 
+	void flip_flag_bool();
 	void increment_adjacent_mines();
 
 	Tile() = default;
