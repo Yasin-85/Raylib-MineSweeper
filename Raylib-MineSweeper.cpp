@@ -5,7 +5,8 @@
 
 #include "Mine_Field.h"
 
-Vector2 handle_mouse_input(int& mouse_key);
+
+Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed, int& button);
 void handle_camera_movement(Mine_Field& mine_field, Vector2 movement, Camera2D& camera);
 void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera);
 
@@ -23,16 +24,23 @@ int main()
 	camera.rotation = 0;
 	camera.zoom = 4.0f;
 
+	double press_time{ 0 };
+	bool is_pressed{ false };
+	int button{ -3 };
+
 	while (!WindowShouldClose())
 	{
 		// update
 		int mouse_key{ -3 };
-		Vector2 position = handle_mouse_input(mouse_key);
+
+		Vector2 position = handle_mouse_input(mouse_key, press_time, is_pressed, button);
 
 		switch (mouse_key)
 		{
 		case MOUSE_BUTTON_LEFT: // revealing
 		{
+			position = GetScreenToWorld2D(position, camera);
+
 			int row = (int)(position.y / 16);
 			int column = (int)(position.x / 16);
 
@@ -41,10 +49,12 @@ int main()
 				mine_field.reveal_tile(row, column);
 			}
 		}
-			break;
+		break;
 
 		case MOUSE_BUTTON_RIGHT: // flagging
 		{
+			position = GetScreenToWorld2D(position, camera);
+
 			int row = (int)(position.y / 16);
 			int column = (int)(position.x / 16);
 
@@ -53,7 +63,7 @@ int main()
 				mine_field.flag_tile(row, column);
 			}
 		}
-			break;
+		break;
 
 		case -1: // dragging cammera
 			handle_camera_movement(mine_field, position, camera);
@@ -73,7 +83,7 @@ int main()
 		// draw
 		BeginDrawing();
 
-		ClearBackground(RAYWHITE);
+		ClearBackground(GRAY);
 
 		BeginMode2D(camera);
 
@@ -89,24 +99,52 @@ int main()
 	CloseWindow();
 }
 
-Vector2 handle_mouse_input(int& mouse_key)
+Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed, int& button)
 {
-	if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) // revealing
+	double held_time;
+
+	if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !is_pressed)
 	{
-		mouse_key = MOUSE_BUTTON_RIGHT;
-		return GetMousePosition();
+		is_pressed = true;
+		button = MOUSE_BUTTON_LEFT;
+		press_time = GetTime();
 	}
 
-	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) // flagging
+	if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT) && !is_pressed)
 	{
-		mouse_key = MOUSE_BUTTON_LEFT;
-		return GetMousePosition();
+		is_pressed = true;
+		button = MOUSE_BUTTON_RIGHT;
+		press_time = GetTime();
 	}
 
-	if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) // dragging cammera
+	if ((button == MOUSE_BUTTON_LEFT && IsMouseButtonDown(MOUSE_BUTTON_LEFT)) || (button == MOUSE_BUTTON_RIGHT && IsMouseButtonDown(MOUSE_BUTTON_RIGHT)))
 	{
-		mouse_key = -1;
-		return GetMouseDelta();
+		held_time = GetTime() - press_time;
+		
+		if (held_time >= 0.2)
+		{
+			mouse_key = -1;
+			is_pressed = true;
+			return GetMouseDelta();
+		}
+	}
+
+	if ((button == 0 && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) || (button == 1 && IsMouseButtonReleased(MOUSE_BUTTON_RIGHT)))
+	{
+		held_time = GetTime() - press_time;
+
+		if (held_time >= 0.1)
+		{
+			mouse_key = -1;
+			is_pressed = false;
+			return GetMouseDelta();
+		}
+		else
+		{
+			mouse_key = button;
+			is_pressed = false;
+			return GetMousePosition();
+		}
 	}
 
 	Vector2 scroll_movement= GetMouseWheelMoveV(); // zooming
