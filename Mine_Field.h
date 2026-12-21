@@ -12,11 +12,12 @@ class Mine_Field
 private:
 
 	std::vector<std::vector<Tile>> field;
-	// num_row and num_column are not 0 based index so remember to -1 them
-	int num_row, num_column;
+	int num_row, num_column; // num_row and num_column are not 0 based index so remember to -1 them
 	int mine_count;
 
-	Texture2D tile_texture[12]; // 0 is blank, 9 is mine, 10 is flag, 11 is unrevealed
+	bool game_over{ false };
+
+	Texture2D tile_texture[14]; // 0 is blank, 9 is mine, 10 is flag, 11 is unrevealed, 12 is false_flag, 13 is killing_mine
 
 public:
 
@@ -34,7 +35,9 @@ public:
 	void tile_is_clicked(int row, int column);
 	void reveal_tile(int row, int column);
 	void chord_tile(int row, int column);
+	void reveal_all_bombs();
 	void flag_tile(int row, int column);
+	void game_is_over(Tile& tile);
 
 	// draw functions
 	void draw_tile(int row, int column);

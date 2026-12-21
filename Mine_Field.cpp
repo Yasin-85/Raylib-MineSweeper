@@ -167,11 +167,12 @@ void Mine_Field::reveal_tile(int row, int column)
 		if (tile.get_is_revealed())
 			continue;
 
-		tile.set_is_revelaed(true);
+		tile.set_is_revealed(true);
 
 		if (tile.get_is_mine())
 		{
 			// game over logic
+			game_is_over(tile);
 			continue;
 		}
 
@@ -201,6 +202,21 @@ void Mine_Field::chord_tile(int row, int column)
 	cycle_around_tile(row, column, [this](int row, int column) {reveal_tile(row, column);});
 }
 
+void Mine_Field::reveal_all_bombs()
+{
+	for (int i = 0; i < num_row; i++)
+	{
+		for (int j = 0; j < num_column; j++)
+		{
+			Tile& tile = field[i][j];
+			if (tile.get_is_mine())
+			{
+				tile.set_is_revealed(true);
+			}
+		}
+	}
+}
+
 void Mine_Field::flag_tile(int row, int column)
 {
 	Tile& tile = field[row][column];
@@ -218,6 +234,13 @@ void Mine_Field::flag_tile(int row, int column)
 	}
 }
 
+void Mine_Field::game_is_over(Tile& tile)
+{
+	game_over = true;
+	tile.set_is_killing_mine(true);
+	reveal_all_bombs();
+}
+
 // ================================================================================================
 
 void Mine_Field::draw_tile(int row, int column)
@@ -225,6 +248,12 @@ void Mine_Field::draw_tile(int row, int column)
 	Tile& tile = field[row][column];
 	int pos_x = 16 * column;
 	int pos_y = 16 * row;
+
+	if (tile.get_is_false_flagged() && game_over)
+	{
+		DrawTexture(tile_texture[12], pos_x, pos_y, WHITE);
+		return;
+	}
 
 	if (tile.get_is_flagged())
 	{
@@ -235,6 +264,12 @@ void Mine_Field::draw_tile(int row, int column)
 	if (!tile.get_is_revealed())
 	{
 		DrawTexture(tile_texture[11], pos_x, pos_y, WHITE);
+		return;
+	}
+
+	if (tile.get_is_killing_mine())
+	{
+		DrawTexture(tile_texture[13], pos_x, pos_y, WHITE);
 		return;
 	}
 
@@ -316,11 +351,13 @@ void Mine_Field::load_textures()
 	tile_texture[9] = LoadTexture("Graphics/mine.png");
 	tile_texture[10] = LoadTexture("Graphics/flag.png");
 	tile_texture[11] = LoadTexture("Graphics/default.png");
+	tile_texture[12] = LoadTexture("Graphics/false_flag.png");
+	tile_texture[13] = LoadTexture("Graphics/killing_mine.png");
 }
 
 void Mine_Field::unload_textures()
 {
-	for (int i = 0; i < 12; i++)
+	for (int i = 0; i < 14; i++)
 	{
 		UnloadTexture(tile_texture[i]);
 	}

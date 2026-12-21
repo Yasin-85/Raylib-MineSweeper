@@ -7,7 +7,9 @@ private:
 	int adjacent_mines;
 	int adjacent_flags;
 	bool is_mine;
+	bool is_killing_mine;
 	bool is_flagged;
+	bool is_false_flagged;
 	bool is_revealed;
 
 public:
@@ -15,14 +17,18 @@ public:
 	int get_adjacent_mines();
 	int get_adjacent_flags();
 	bool get_is_mine();
+	bool get_is_killing_mine();
 	bool get_is_flagged();
+	bool get_is_false_flagged();
 	bool get_is_revealed();
 
 	void set_adjacent_mines(int mines);
 	void set_adjacent_flags(int flags);
 	void set_is_mine(bool new_is_mine);
+	void set_is_killing_mine(bool new_is_killing_mine);
 	void set_is_flagged(bool new_is_flagged);
-	void set_is_revelaed(bool new_is_revealed);
+	void set_is_false_flagged(bool new_is_false_flagged);
+	void set_is_revealed(bool new_is_revealed);
 
 	bool flip_flag_bool();
 	void increment_adjacent_mines();
