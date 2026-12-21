@@ -7,6 +7,11 @@ int Tile::get_adjacent_mines()
 	return adjacent_mines;
 }
 
+int Tile::get_adjacent_flags()
+{
+	return adjacent_flags;
+}
+
 bool Tile::get_is_mine()
 {
 	return is_mine;
@@ -33,6 +38,16 @@ void Tile::set_adjacent_mines(int mines)
 		throw std::invalid_argument("invalid adjacent mines entered, (0 - 8)");
 }
 
+void Tile::set_adjacent_flags(int flags)
+{
+	if (flags > -1 && flags < 9)
+		adjacent_flags = flags;
+
+	else
+		throw std::invalid_argument("invalid adjacent flags entered, (0 - 8)");
+
+}
+
 void Tile::set_is_mine(bool new_is_mine)
 {
 	is_mine = new_is_mine;
@@ -50,14 +65,25 @@ void Tile::set_is_revelaed(bool new_is_revealed = 0)
 
 // ================================================================================================
 
-void Tile::flip_flag_bool()
+bool Tile::flip_flag_bool()
 {
 	is_flagged = not is_flagged;
+	return is_flagged;
 }
 
 void Tile::increment_adjacent_mines()
 {
 	set_adjacent_mines(adjacent_mines + 1);
+}
+
+void Tile::increment_adjacent_flags()
+{
+	set_adjacent_flags(adjacent_flags + 1);
+}
+
+void Tile::decrement_adjacent_flags()
+{
+	set_adjacent_flags(adjacent_flags - 1);
 }
 
 // ================================================================================================

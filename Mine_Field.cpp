@@ -126,6 +126,20 @@ void Mine_Field::random_mine_placement(int revealed_row, int revealed_column)
 	reveal_tile(revealed_row, revealed_column);
 }
 
+void Mine_Field::tile_is_clicked(int row, int column)
+{
+	Tile& tile = field[row][column];
+
+	if (tile.get_is_revealed())
+	{
+		chord_tile(row, column);
+	}
+	else
+	{
+		reveal_tile(row, column);
+	}
+}
+
 void Mine_Field::reveal_tile(int row, int column)
 {
 	// skip on being flagged or already revealed
@@ -174,6 +188,19 @@ void Mine_Field::reveal_tile(int row, int column)
 	}
 }
 
+void Mine_Field::chord_tile(int row, int column)
+{
+	Tile& tile = field[row][column];
+	
+	if (!tile.get_is_revealed())
+		return;
+
+	if (tile.get_adjacent_flags() != tile.get_adjacent_mines())
+		return;
+
+	cycle_around_tile(row, column, [this](int row, int column) {reveal_tile(row, column);});
+}
+
 void Mine_Field::flag_tile(int row, int column)
 {
 	Tile& tile = field[row][column];
@@ -181,7 +208,14 @@ void Mine_Field::flag_tile(int row, int column)
 	if (tile.get_is_revealed())
 		return;
 
-	tile.flip_flag_bool();
+	if (tile.flip_flag_bool())
+	{
+		cycle_around_tile(row, column, [this](int row, int column) {field[row][column].increment_adjacent_flags();});
+	}
+	else
+	{
+		cycle_around_tile(row, column, [this](int row, int column) {field[row][column].decrement_adjacent_flags();});
+	}
 }
 
 // ================================================================================================

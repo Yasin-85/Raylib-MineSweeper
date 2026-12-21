@@ -46,7 +46,7 @@ int main()
 
 			if (row >= 0 && row < mine_field.get_num_row() && column >= 0 && column < mine_field.get_num_column())
 			{
-				mine_field.reveal_tile(row, column);
+				mine_field.tile_is_clicked(row, column);
 			}
 		}
 		break;
@@ -99,18 +99,20 @@ int main()
 	CloseWindow();
 }
 
+// ================================================================================================
+
 Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed, int& button)
 {
 	double held_time;
 
-	if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !is_pressed)
+	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !is_pressed)
 	{
 		is_pressed = true;
 		button = MOUSE_BUTTON_LEFT;
 		press_time = GetTime();
 	}
 
-	if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT) && !is_pressed)
+	if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !is_pressed)
 	{
 		is_pressed = true;
 		button = MOUSE_BUTTON_RIGHT;
@@ -121,7 +123,7 @@ Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed,
 	{
 		held_time = GetTime() - press_time;
 		
-		if (held_time >= 0.2)
+		if (held_time >= 0.1)
 		{
 			mouse_key = -1;
 			is_pressed = true;
@@ -133,7 +135,7 @@ Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed,
 	{
 		held_time = GetTime() - press_time;
 
-		if (held_time >= 0.1)
+		if (held_time >= 0.2)
 		{
 			mouse_key = -1;
 			is_pressed = false;
@@ -157,6 +159,8 @@ Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed,
 	mouse_key = -3; // no action
 	return { (float)0 , (float)0 };
 }
+
+// ================================================================================================
 
 void handle_camera_movement(Mine_Field& mine_field, Vector2 movement, Camera2D& camera)
 {
@@ -191,6 +195,8 @@ void handle_camera_movement(Mine_Field& mine_field, Vector2 movement, Camera2D& 
 		camera.target.y = field_height / 2.0f;
 	}
 }
+
+// ================================================================================================
 
 void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera)
 {
