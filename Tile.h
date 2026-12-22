@@ -4,13 +4,13 @@ class Tile
 {
 private:
 
-	int adjacent_mines;
-	int adjacent_flags;
-	bool is_mine;
-	bool is_killing_mine;
-	bool is_flagged;
-	bool is_false_flagged;
-	bool is_revealed;
+	int adjacent_mines{ 0 };
+	int adjacent_flags{ 0 };
+	bool is_mine{ 0 };
+	bool is_killing_mine{ 0 };
+	bool is_flagged{ 0 };
+	bool is_false_flagged{ 0 };
+	bool is_revealed{ 0 };
 
 public:
 
@@ -35,6 +35,8 @@ public:
 	void increment_adjacent_flags();
 	void decrement_adjacent_flags();
 
-	Tile() = default;
+	void reset_tile();
+
+	Tile();
 
 };

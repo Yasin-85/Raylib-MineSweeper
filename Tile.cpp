@@ -110,4 +110,20 @@ void Tile::decrement_adjacent_flags()
 	set_adjacent_flags(adjacent_flags - 1);
 }
 
+void Tile::reset_tile()
+{
+	adjacent_mines = 0;
+	adjacent_flags = 0;
+	is_mine = 0;
+	is_killing_mine = 0;
+	is_flagged = 0;
+	is_false_flagged = 0;
+	is_revealed = 0;
+}
+
 // ================================================================================================
+
+Tile::Tile()
+{
+	reset_tile();
+}

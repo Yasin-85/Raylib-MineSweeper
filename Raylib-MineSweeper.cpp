@@ -16,7 +16,6 @@ int main()
 	SetTargetFPS(60);
 
 	Mine_Field mine_field(20, 20, 100);
-	mine_field.random_mine_placement(5, 5);
 
 	Camera2D camera;
 	camera.target = { mine_field.get_num_column() * 16 / 2.0f, mine_field.get_num_row() * 16 / 2.0f };
@@ -39,6 +38,12 @@ int main()
 		{
 		case MOUSE_BUTTON_LEFT: // revealing
 		{
+			if (mine_field.get_game_over())
+			{
+				mine_field.reset_game();
+				break;
+			}
+
 			position = GetScreenToWorld2D(position, camera);
 
 			int row = (int)(position.y / 16);
@@ -53,6 +58,12 @@ int main()
 
 		case MOUSE_BUTTON_RIGHT: // flagging
 		{
+			if (mine_field.get_game_over())
+			{
+				mine_field.reset_game();
+				break;
+			}
+
 			position = GetScreenToWorld2D(position, camera);
 
 			int row = (int)(position.y / 16);
@@ -122,7 +133,7 @@ Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed,
 	if ((button == MOUSE_BUTTON_LEFT && IsMouseButtonDown(MOUSE_BUTTON_LEFT)) || (button == MOUSE_BUTTON_RIGHT && IsMouseButtonDown(MOUSE_BUTTON_RIGHT)))
 	{
 		held_time = GetTime() - press_time;
-		
+
 		if (held_time >= 0.1)
 		{
 			mouse_key = -1;
@@ -149,7 +160,7 @@ Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed,
 		}
 	}
 
-	Vector2 scroll_movement= GetMouseWheelMoveV(); // zooming
+	Vector2 scroll_movement = GetMouseWheelMoveV(); // zooming
 	if (scroll_movement.y != 0 || scroll_movement.x != 0)
 	{
 		mouse_key = -2;

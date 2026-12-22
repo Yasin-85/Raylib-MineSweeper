@@ -26,6 +26,16 @@ int Mine_Field::get_mine_count()
 	return mine_count;
 }
 
+bool Mine_Field::get_game_over()
+{
+	return game_over;
+}
+
+bool Mine_Field::get_first_click()
+{
+	return first_click;
+}
+
 // ================================================================================================
 
 void Mine_Field::set_num_row(int rows)
@@ -53,6 +63,16 @@ void Mine_Field::set_mine_count(int mines)
 
 	else
 		throw std::invalid_argument("invalid mines entered (0 - " + std::to_string(num_row * num_column) + ")");
+}
+
+void Mine_Field::set_game_over(bool is_game_over)
+{
+	game_over = is_game_over;
+}
+
+void Mine_Field::set_first_click(bool is_first_click)
+{
+	first_click = is_first_click;
 }
 
 // ================================================================================================
@@ -129,6 +149,13 @@ void Mine_Field::random_mine_placement(int revealed_row, int revealed_column)
 void Mine_Field::tile_is_clicked(int row, int column)
 {
 	Tile& tile = field[row][column];
+
+	if (first_click)
+	{
+		first_click = false;
+		random_mine_placement(row, column);
+		return;
+	}
 
 	if (tile.get_is_revealed())
 	{
@@ -237,8 +264,23 @@ void Mine_Field::flag_tile(int row, int column)
 void Mine_Field::game_is_over(Tile& tile)
 {
 	game_over = true;
+	first_click = true;
 	tile.set_is_killing_mine(true);
 	reveal_all_bombs();
+}
+
+void Mine_Field::reset_game()
+{
+	game_over = false;
+	first_click = true;
+
+	field.clear();
+	field.resize(num_row);
+
+	for (auto& v : field)
+	{
+		v.resize(num_column);
+	}
 }
 
 // ================================================================================================
