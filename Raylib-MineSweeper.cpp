@@ -15,96 +15,104 @@ int main()
 	InitWindow(1280, 720, "Raylib - MineSweeper");
 	SetTargetFPS(60);
 
-	Mine_Field mine_field(20, 20, 100);
+	Mine_Field mine_field(50, 50, 5);
 
 	Camera2D camera;
 	camera.target = { mine_field.get_num_column() * 16 / 2.0f, mine_field.get_num_row() * 16 / 2.0f };
 	camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
 	camera.rotation = 0;
 	camera.zoom = 4.0f;
+	handle_camera_zoom(mine_field, { 0, 0 }, camera);
 
 	double press_time{ 0 };
 	bool is_pressed{ false };
 	int button{ -3 };
-
-	while (!WindowShouldClose())
+	try
 	{
-		// update
-		int mouse_key{ -3 };
-
-		Vector2 position = handle_mouse_input(mouse_key, press_time, is_pressed, button);
-
-		switch (mouse_key)
+		while (!WindowShouldClose())
 		{
-		case MOUSE_BUTTON_LEFT: // revealing
-		{
-			if (mine_field.get_game_over())
+			// update
+			int mouse_key{ -3 };
+
+			Vector2 position = handle_mouse_input(mouse_key, press_time, is_pressed, button);
+
+			switch (mouse_key)
 			{
-				mine_field.reset_game();
+			case MOUSE_BUTTON_LEFT: // revealing
+			{
+				if (mine_field.get_game_over())
+				{
+					mine_field.reset_game();
+					break;
+				}
+
+				position = GetScreenToWorld2D(position, camera);
+
+				int row = (int)(position.y / 16);
+				int column = (int)(position.x / 16);
+
+				if (row >= 0 && row < mine_field.get_num_row() && column >= 0 && column < mine_field.get_num_column())
+				{
+					mine_field.tile_is_clicked(row, column);
+				}
+			}
+			break;
+
+			case MOUSE_BUTTON_RIGHT: // flagging
+			{
+				if (mine_field.get_game_over())
+				{
+					mine_field.reset_game();
+					break;
+				}
+
+				position = GetScreenToWorld2D(position, camera);
+
+				int row = (int)(position.y / 16);
+				int column = (int)(position.x / 16);
+
+				if (row >= 0 && row < mine_field.get_num_row() && column >= 0 && column < mine_field.get_num_column())
+				{
+					mine_field.flag_tile(row, column);
+				}
+			}
+			break;
+
+			case -1: // dragging cammera
+				handle_camera_movement(mine_field, position, camera);
+				break;
+
+			case -2: // zooming
+				handle_camera_zoom(mine_field, position, camera);
+				break;
+
+			case -3: // no action
+
 				break;
 			}
 
-			position = GetScreenToWorld2D(position, camera);
+			// ========================================================================================
 
-			int row = (int)(position.y / 16);
-			int column = (int)(position.x / 16);
+			// draw
+			BeginDrawing();
 
-			if (row >= 0 && row < mine_field.get_num_row() && column >= 0 && column < mine_field.get_num_column())
-			{
-				mine_field.tile_is_clicked(row, column);
-			}
-		}
-		break;
+			ClearBackground(GRAY);
 
-		case MOUSE_BUTTON_RIGHT: // flagging
-		{
-			if (mine_field.get_game_over())
-			{
-				mine_field.reset_game();
-				break;
-			}
+			BeginMode2D(camera);
 
-			position = GetScreenToWorld2D(position, camera);
+			mine_field.draw_field();
 
-			int row = (int)(position.y / 16);
-			int column = (int)(position.x / 16);
+			EndMode2D();
 
-			if (row >= 0 && row < mine_field.get_num_row() && column >= 0 && column < mine_field.get_num_column())
-			{
-				mine_field.flag_tile(row, column);
-			}
-		}
-		break;
+			// hud drawing outside of mode 2d
 
-		case -1: // dragging cammera
-			handle_camera_movement(mine_field, position, camera);
-			break;
-
-		case -2: // zooming
-			handle_camera_zoom(mine_field, position, camera);
-			break;
-
-		case -3: // no action
-
-			break;
+			EndDrawing();
 		}
 
-		// ========================================================================================
-
-		// draw
-		BeginDrawing();
-
-		ClearBackground(GRAY);
-
-		BeginMode2D(camera);
-
-		mine_field.draw_field();
-
-		EndMode2D();
-
-		// hud drawing outside of mode 2d
-
-		EndDrawing();
+	}
+	catch (const std::exception& e)
+	{
+		std::clog << e.what() << '\n';
 	}
 
 	CloseWindow();

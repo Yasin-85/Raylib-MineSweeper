@@ -35,8 +35,6 @@ public:
 	void increment_adjacent_flags();
 	void decrement_adjacent_flags();
 
-	void reset_tile();
-
-	Tile();
+	Tile() = default;
 
 };

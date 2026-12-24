@@ -36,6 +36,11 @@ bool Mine_Field::get_first_click()
 	return first_click;
 }
 
+int Mine_Field::get_revealed_tile()
+{
+	return revealed_tile;
+}
+
 // ================================================================================================
 
 void Mine_Field::set_num_row(int rows)
@@ -73,6 +78,18 @@ void Mine_Field::set_game_over(bool is_game_over)
 void Mine_Field::set_first_click(bool is_first_click)
 {
 	first_click = is_first_click;
+}
+
+void Mine_Field::set_revealed_tile(int tiles_revealed)
+{
+	if (tiles_revealed <= (num_column * num_row) - mine_count)
+	{
+		revealed_tile = tiles_revealed;
+	}
+	else
+	{
+		throw std::runtime_error("invalid tiles revealed");
+	}
 }
 
 // ================================================================================================
@@ -195,11 +212,18 @@ void Mine_Field::reveal_tile(int row, int column)
 			continue;
 
 		tile.set_is_revealed(true);
+		increment_revealed_tile();
 
 		if (tile.get_is_mine())
 		{
 			// game over logic
 			game_is_over(tile);
+			continue;
+		}
+
+		if (revealed_tile == (num_column * num_row) - mine_count)
+		{
+			game_is_over();
 			continue;
 		}
 
@@ -214,6 +238,11 @@ void Mine_Field::reveal_tile(int row, int column)
 				});
 		}
 	}
+}
+
+void Mine_Field::increment_revealed_tile()
+{
+	set_revealed_tile(revealed_tile + 1);
 }
 
 void Mine_Field::chord_tile(int row, int column)
@@ -244,6 +273,21 @@ void Mine_Field::reveal_all_bombs()
 	}
 }
 
+void Mine_Field::flag_all_bombs()
+{
+	for (int i = 0; i < num_row; i++)
+	{
+		for (int j = 0; j < num_column; j++)
+		{
+			Tile& tile = field[i][j];
+			if (tile.get_is_mine())
+			{
+				tile.set_is_flagged(true);
+			}
+		}
+	}
+}
+
 void Mine_Field::flag_tile(int row, int column)
 {
 	Tile& tile = field[row][column];
@@ -265,8 +309,17 @@ void Mine_Field::game_is_over(Tile& tile)
 {
 	game_over = true;
 	first_click = true;
+	revealed_tile = 0;
 	tile.set_is_killing_mine(true);
 	reveal_all_bombs();
+}
+
+void Mine_Field::game_is_over()
+{
+	game_over = true;
+	first_click = true;
+	revealed_tile = 0;
+	flag_all_bombs();
 }
 
 void Mine_Field::reset_game()
