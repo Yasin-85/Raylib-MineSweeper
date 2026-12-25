@@ -12,6 +12,7 @@ void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera);
 
 int main()
 {
+	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
 	InitWindow(1280, 720, "Raylib - MineSweeper");
 	SetTargetFPS(60);
 
@@ -27,86 +28,151 @@ int main()
 	double press_time{ 0 };
 	bool is_pressed{ false };
 	int button{ -3 };
+
+	int previous_width = GetScreenWidth();
+	int previous_height = GetScreenHeight();
+
 	try
 	{
 		while (!WindowShouldClose())
 		{
-			// update
-			int mouse_key{ -3 };
-
-			Vector2 position = handle_mouse_input(mouse_key, press_time, is_pressed, button);
-
-			switch (mouse_key)
+			// main menu
+			while (!WindowShouldClose())
 			{
-			case MOUSE_BUTTON_LEFT: // revealing
-			{
-				if (mine_field.get_game_over())
+				// update
+
+				// full screen handeling
+				if (IsKeyPressed(KEY_F11))
 				{
-					mine_field.reset_game();
+					ToggleFullscreen();
+
+					int current_width = GetScreenWidth();
+					int current_height = GetScreenHeight();
+
+					if (current_width != previous_width || current_height != previous_height)
+					{
+						camera.offset = { current_width / 2.0f, current_height / 2.0f };
+
+						handle_camera_zoom(mine_field, { 0, 0 }, camera);
+						handle_camera_movement(mine_field, { 0, 0 }, camera);
+
+						previous_width = current_width;
+						previous_height = current_height;
+					}
+				}
+
+				camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
+
+				// draw
+				BeginDrawing();
+
+				ClearBackground(GRAY);
+
+				EndDrawing();
+			}
+
+			// gameplay
+			while (!WindowShouldClose())
+			{
+				// update
+				int mouse_key{ -3 };
+
+				Vector2 position = handle_mouse_input(mouse_key, press_time, is_pressed, button);
+
+				// fullscreen handeling
+				if (IsKeyPressed(KEY_F11))
+				{
+					ToggleFullscreen();
+
+					int current_width = GetScreenWidth();
+					int current_height = GetScreenHeight();
+
+					if (current_width != previous_width || current_height != previous_height)
+					{
+						camera.offset = { current_width / 2.0f, current_height / 2.0f };
+
+						handle_camera_zoom(mine_field, { 0, 0 }, camera);
+						handle_camera_movement(mine_field, { 0, 0 }, camera);
+
+						previous_width = current_width;
+						previous_height = current_height;
+					}
+				}
+
+				
+
+				switch (mouse_key)
+				{
+				case MOUSE_BUTTON_LEFT: // revealing
+				{
+					if (mine_field.get_game_over())
+					{
+						mine_field.reset_game();
+						break;
+					}
+
+					position = GetScreenToWorld2D(position, camera);
+
+					int row = (int)(position.y / 16);
+					int column = (int)(position.x / 16);
+
+					if (row >= 0 && row < mine_field.get_num_row() && column >= 0 && column < mine_field.get_num_column())
+					{
+						mine_field.tile_is_clicked(row, column);
+					}
+				}
+				break;
+
+				case MOUSE_BUTTON_RIGHT: // flagging
+				{
+					if (mine_field.get_game_over())
+					{
+						mine_field.reset_game();
+						break;
+					}
+
+					position = GetScreenToWorld2D(position, camera);
+
+					int row = (int)(position.y / 16);
+					int column = (int)(position.x / 16);
+
+					if (row >= 0 && row < mine_field.get_num_row() && column >= 0 && column < mine_field.get_num_column())
+					{
+						mine_field.flag_tile(row, column);
+					}
+				}
+				break;
+
+				case -1: // dragging cammera
+					handle_camera_movement(mine_field, position, camera);
+					break;
+
+				case -2: // zooming
+					handle_camera_zoom(mine_field, position, camera);
+					break;
+
+				case -3: // no action
+
 					break;
 				}
 
-				position = GetScreenToWorld2D(position, camera);
+				camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
 
-				int row = (int)(position.y / 16);
-				int column = (int)(position.x / 16);
+				// ========================================================================================
 
-				if (row >= 0 && row < mine_field.get_num_row() && column >= 0 && column < mine_field.get_num_column())
-				{
-					mine_field.tile_is_clicked(row, column);
-				}
+				// draw
+				BeginDrawing();
+
+				ClearBackground(GRAY);
+
+				BeginMode2D(camera);
+
+				mine_field.draw_field();
+
+				EndMode2D();
+
+				EndDrawing();
 			}
-			break;
-
-			case MOUSE_BUTTON_RIGHT: // flagging
-			{
-				if (mine_field.get_game_over())
-				{
-					mine_field.reset_game();
-					break;
-				}
-
-				position = GetScreenToWorld2D(position, camera);
-
-				int row = (int)(position.y / 16);
-				int column = (int)(position.x / 16);
-
-				if (row >= 0 && row < mine_field.get_num_row() && column >= 0 && column < mine_field.get_num_column())
-				{
-					mine_field.flag_tile(row, column);
-				}
-			}
-			break;
-
-			case -1: // dragging cammera
-				handle_camera_movement(mine_field, position, camera);
-				break;
-
-			case -2: // zooming
-				handle_camera_zoom(mine_field, position, camera);
-				break;
-
-			case -3: // no action
-
-				break;
-			}
-
-			// ========================================================================================
-
-			// draw
-			BeginDrawing();
-
-			ClearBackground(GRAY);
-
-			BeginMode2D(camera);
-
-			mine_field.draw_field();
-
-			EndMode2D();
-
-			// hud drawing outside of mode 2d
-
-			EndDrawing();
 		}
 
 	}
