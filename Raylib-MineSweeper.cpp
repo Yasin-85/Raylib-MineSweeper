@@ -9,8 +9,9 @@
 Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed, int& button);
 void handle_camera_movement(Mine_Field& mine_field, Vector2 movement, Camera2D& camera);
 void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera);
-void main_menu();
-void draw_box(float pos_x, float pos_y, float height, float width, std::string text);
+bool main_menu(int& row, int& column, int& mines);
+void draw_text_box(float pos_x, float pos_y, float height, float width, std::string text);
+bool draw_button_box(float pos_x, float pos_y, float height, float width, std::string text);
 
 int main()
 {
@@ -18,21 +19,14 @@ int main()
 	InitWindow(1280, 720, "Raylib - MineSweeper");
 	SetTargetFPS(60);
 
-	Mine_Field mine_field(50, 50, 5);
-
-	Camera2D camera;
-	camera.target = { mine_field.get_num_column() * 16 / 2.0f, mine_field.get_num_row() * 16 / 2.0f };
-	camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
-	camera.rotation = 0;
-	camera.zoom = 4.0f;
-	handle_camera_zoom(mine_field, { 0, 0 }, camera);
-
 	double press_time{ 0 };
 	bool is_pressed{ false };
 	int button{ -3 };
 
 	int previous_width = GetScreenWidth();
 	int previous_height = GetScreenHeight();
+
+	int row{ 5 }, column{ 5 }, mines{ 5 };
 
 	try
 	{
@@ -45,25 +39,7 @@ int main()
 
 				// full screen handeling
 				if (IsKeyPressed(KEY_F11))
-				{
 					ToggleFullscreen();
-
-					int current_width = GetScreenWidth();
-					int current_height = GetScreenHeight();
-
-					if (current_width != previous_width || current_height != previous_height)
-					{
-						camera.offset = { current_width / 2.0f, current_height / 2.0f };
-
-						handle_camera_zoom(mine_field, { 0, 0 }, camera);
-						handle_camera_movement(mine_field, { 0, 0 }, camera);
-
-						previous_width = current_width;
-						previous_height = current_height;
-					}
-				}
-
-				camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
 
 				// draw
 				BeginDrawing();
@@ -71,10 +47,29 @@ int main()
 				ClearBackground(LIGHTGRAY);
 
 				DrawFPS(GetScreenWidth() - 25, 5);
-				main_menu();
+				if (main_menu(row, column, mines))
+				{
+					while (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+					{
+						BeginDrawing();
+						ClearBackground(LIGHTGRAY);
+						EndDrawing();
+					}
+
+					break;
+				}
 
 				EndDrawing();
 			}
+
+			Mine_Field mine_field(row, column, mines);
+
+			Camera2D camera;
+			camera.target = { mine_field.get_num_column() * 16 / 2.0f, mine_field.get_num_row() * 16 / 2.0f };
+			camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
+			camera.rotation = 0;
+			camera.zoom = 4.0f;
+			handle_camera_zoom(mine_field, { 0, 0 }, camera);
 
 			// gameplay
 			while (!WindowShouldClose())
@@ -104,7 +99,7 @@ int main()
 					}
 				}
 
-				
+
 
 				switch (mouse_key)
 				{
@@ -130,12 +125,6 @@ int main()
 
 				case MOUSE_BUTTON_RIGHT: // flagging
 				{
-					if (mine_field.get_game_over())
-					{
-						mine_field.reset_game();
-						break;
-					}
-
 					position = GetScreenToWorld2D(position, camera);
 
 					int row = (int)(position.y / 16);
@@ -160,6 +149,11 @@ int main()
 
 					break;
 				}
+
+				// game reseting 
+				int key = GetKeyPressed();
+				if ((mouse_key == MOUSE_BUTTON_LEFT || key == KEY_SPACE) && mine_field.get_game_over())
+					mine_field.reset_game();
 
 				camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
 
@@ -329,18 +323,25 @@ void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera)
 
 // ================================================================================================
 
-void main_menu()
+bool main_menu(int& row, int& column, int& mines)
 {
-	draw_box((GetScreenWidth() - 128) / 4, GetScreenHeight() / 3, 64, 128, "Row");
-	draw_box((GetScreenWidth() - 128) / 4 * 2, GetScreenHeight() / 3, 64, 128, "Column");
-	draw_box((GetScreenWidth() - 128) / 4 * 3, GetScreenHeight() / 3, 64, 128, "Mine Count");
+	draw_text_box((GetScreenWidth() - 128) / 4, GetScreenHeight() / 3, 64, 128, "Row");
+	draw_text_box((GetScreenWidth() - 128) / 4 * 2, GetScreenHeight() / 3, 64, 128, "Column");
+	draw_text_box((GetScreenWidth() - 128) / 4 * 3, GetScreenHeight() / 3, 64, 128, "Mine Count");
 
-	draw_box((GetScreenWidth() - 256) / 2, GetScreenHeight() / 5 * 3, 64, 256, "START");
+	if (draw_button_box((GetScreenWidth() - 256) / 2, GetScreenHeight() / 5 * 3, 64, 256, "START"))
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
 }
 
 // ================================================================================================
 
-void draw_box(float pos_x, float pos_y, float height, float width, std::string text)
+void draw_text_box(float pos_x, float pos_y, float height, float width, std::string text)
 {
 	Rectangle rect = { pos_x, pos_y, width, height };
 
@@ -354,4 +355,55 @@ void draw_box(float pos_x, float pos_y, float height, float width, std::string t
 	DrawText(text.c_str(), text_x, text_y, font_size, BLACK);
 	DrawRectangleRec(rect, GRAY);
 	DrawRectangleLinesEx(rect, 2, DARKGRAY);
+
+	Vector2 position = GetMousePosition();
+
+	if (position.x >= rect.x && position.x <= rect.x + rect.width
+		&& position.y >= rect.y && position.y <= rect.y + rect.height)
+	{
+		DrawRectangleRec(rect, LIGHTGRAY);
+		DrawRectangleLinesEx(rect, 2, GRAY);
+	}
+	else
+	{
+		DrawRectangleRec(rect, GRAY);
+		DrawRectangleLinesEx(rect, 2, DARKGRAY);
+	}
+
+	DrawText(text.c_str(), text_x, text_y, font_size, BLACK);
+}
+
+// ================================================================================================
+
+bool draw_button_box(float pos_x, float pos_y, float height, float width, std::string text)
+{
+	Rectangle rect = { pos_x, pos_y, width, height };
+
+	float font_size = 30.0f;
+
+	int text_size = MeasureText(text.c_str(), font_size);
+
+	float text_x = rect.x + (rect.width - text_size) / 2.0f;
+	float text_y = rect.y + (rect.height - font_size) / 2.0f;
+
+	Vector2 position = GetMousePosition();
+
+	if (position.x >= rect.x && position.x <= rect.x + rect.width
+		&& position.y >= rect.y && position.y <= rect.y + rect.height)
+	{
+		DrawRectangleRec(rect, LIGHTGRAY);
+		DrawRectangleLinesEx(rect, 2, GRAY);
+		DrawText(text.c_str(), text_x, text_y, font_size, WHITE);
+
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+			return true;
+	}
+	else
+	{
+		DrawRectangleRec(rect, GRAY);
+		DrawRectangleLinesEx(rect, 2, DARKGRAY);
+		DrawText(text.c_str(), text_x, text_y, font_size, BLACK);
+	}
+
+	return false;
 }
