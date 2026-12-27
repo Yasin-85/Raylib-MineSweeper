@@ -9,6 +9,8 @@
 Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed, int& button);
 void handle_camera_movement(Mine_Field& mine_field, Vector2 movement, Camera2D& camera);
 void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera);
+void main_menu();
+void draw_box(float pos_x, float pos_y, float height, float width, std::string text);
 
 int main()
 {
@@ -66,7 +68,10 @@ int main()
 				// draw
 				BeginDrawing();
 
-				ClearBackground(GRAY);
+				ClearBackground(LIGHTGRAY);
+
+				DrawFPS(GetScreenWidth() - 25, 5);
+				main_menu();
 
 				EndDrawing();
 			}
@@ -163,10 +168,11 @@ int main()
 				// draw
 				BeginDrawing();
 
-				ClearBackground(GRAY);
+				ClearBackground(LIGHTGRAY);
 
 				BeginMode2D(camera);
 
+				DrawFPS(GetScreenWidth() - 25, 5);
 				mine_field.draw_field();
 
 				EndMode2D();
@@ -319,4 +325,33 @@ void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera)
 	{
 		camera.target.y = field_height / 2.0f;
 	}
+}
+
+// ================================================================================================
+
+void main_menu()
+{
+	draw_box((GetScreenWidth() - 128) / 4, GetScreenHeight() / 3, 64, 128, "Row");
+	draw_box((GetScreenWidth() - 128) / 4 * 2, GetScreenHeight() / 3, 64, 128, "Column");
+	draw_box((GetScreenWidth() - 128) / 4 * 3, GetScreenHeight() / 3, 64, 128, "Mine Count");
+
+	draw_box((GetScreenWidth() - 256) / 2, GetScreenHeight() / 5 * 3, 64, 256, "START");
+}
+
+// ================================================================================================
+
+void draw_box(float pos_x, float pos_y, float height, float width, std::string text)
+{
+	Rectangle rect = { pos_x, pos_y, width, height };
+
+	float font_size = 30.0f;
+
+	int text_size = MeasureText(text.c_str(), font_size);
+
+	float text_x = rect.x + (rect.width - text_size) / 2.0f;
+	float text_y = rect.y - font_size - 10.0f;
+
+	DrawText(text.c_str(), text_x, text_y, font_size, BLACK);
+	DrawRectangleRec(rect, GRAY);
+	DrawRectangleLinesEx(rect, 2, DARKGRAY);
 }
