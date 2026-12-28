@@ -45,7 +45,7 @@ int Mine_Field::get_revealed_tile()
 
 void Mine_Field::set_num_row(int rows)
 {
-	if (rows > 2 && rows < 51)
+	if (rows > 4 && rows < 51)
 		num_row = rows;
 
 	else
@@ -54,7 +54,7 @@ void Mine_Field::set_num_row(int rows)
 
 void Mine_Field::set_num_column(int columns)
 {
-	if (columns > 2 && columns < 51)
+	if (columns > 4 && columns < 51)
 		num_column = columns;
 
 	else
@@ -63,11 +63,11 @@ void Mine_Field::set_num_column(int columns)
 
 void Mine_Field::set_mine_count(int mines)
 {
-	if (mines > 0 && mines < (num_row * num_column))
+	if (mines > 0 && mines < (num_row * num_column - 10))
 		mine_count = mines;
 
 	else
-		throw std::invalid_argument("invalid mines entered (0 - " + std::to_string(num_row * num_column) + ")");
+		throw std::invalid_argument("invalid mines entered (0 - " + std::to_string(num_row * num_column - 9) + ")");
 }
 
 void Mine_Field::set_game_over(bool is_game_over)
