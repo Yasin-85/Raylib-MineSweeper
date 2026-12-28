@@ -139,11 +139,13 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Utils.cpp" />
     <ClCompile Include="Mine_Field.cpp" />
     <ClCompile Include="Raylib-MineSweeper.cpp" />
     <ClCompile Include="Tile.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Utils.h" />
     <ClInclude Include="Mine_Field.h" />
     <ClInclude Include="Tile.h" />
   </ItemGroup>
