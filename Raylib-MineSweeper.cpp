@@ -1,6 +1,7 @@
 #include <raylib.h>
 #include <raymath.h>
 #include <iostream>
+#include <string>
 #include <algorithm>
 
 #include "Mine_Field.h"
@@ -9,8 +10,8 @@
 Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed, int& button);
 void handle_camera_movement(Mine_Field& mine_field, Vector2 movement, Camera2D& camera);
 void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera);
-bool main_menu(int& row, int& column, int& mines);
-void draw_text_box(float pos_x, float pos_y, float height, float width, std::string text);
+bool main_menu(int& row, int& column, int& mines, int& id);
+void draw_text_box(float pos_x, float pos_y, float height, float width, std::string text, std::string& data, int& id, int box_id);
 bool draw_button_box(float pos_x, float pos_y, float height, float width, std::string text);
 
 int main()
@@ -26,7 +27,7 @@ int main()
 	int previous_width = GetScreenWidth();
 	int previous_height = GetScreenHeight();
 
-	int row{ 5 }, column{ 5 }, mines{ 5 };
+	int row{ 5 }, column{ 5 }, mines{ 5 }, id{ -1 };
 
 	try
 	{
@@ -47,7 +48,7 @@ int main()
 				ClearBackground(LIGHTGRAY);
 
 				DrawFPS(GetScreenWidth() - 25, 5);
-				if (main_menu(row, column, mines))
+				if (main_menu(row, column, mines, id))
 				{
 					while (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
 					{
@@ -98,8 +99,6 @@ int main()
 						previous_height = current_height;
 					}
 				}
-
-
 
 				switch (mouse_key)
 				{
@@ -323,11 +322,42 @@ void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera)
 
 // ================================================================================================
 
-bool main_menu(int& row, int& column, int& mines)
+bool main_menu(int& row, int& column, int& mines, int& id)
 {
-	draw_text_box((GetScreenWidth() - 128) / 4, GetScreenHeight() / 3, 64, 128, "Row");
-	draw_text_box((GetScreenWidth() - 128) / 4 * 2, GetScreenHeight() / 3, 64, 128, "Column");
-	draw_text_box((GetScreenWidth() - 128) / 4 * 3, GetScreenHeight() / 3, 64, 128, "Mine Count");
+	std::string row_string = std::to_string(row);
+	std::string column_string = std::to_string(column);
+	std::string mines_string = std::to_string(mines);
+
+	draw_text_box((GetScreenWidth() - 128) / 4 * 1, GetScreenHeight() / 3, 64, 128, "Row", row_string, id, 0);
+	draw_text_box((GetScreenWidth() - 128) / 4 * 2, GetScreenHeight() / 3, 64, 128, "Column", column_string, id, 1);
+	draw_text_box((GetScreenWidth() - 128) / 4 * 3, GetScreenHeight() / 3, 64, 128, "Mine Count", mines_string, id, 2);
+
+	try
+	{
+		row = std::stoi(row_string);
+	}
+	catch (std::exception& e)
+	{
+		row = 0;
+	}
+
+	try
+	{
+		column = std::stoi(column_string);
+	}
+	catch (std::exception& e)
+	{
+		column = 0;
+	}
+
+	try
+	{
+		mines = std::stoi(mines_string);
+	}
+	catch (std::exception& e)
+	{
+		mines = 0;
+	}
 
 	if (draw_button_box((GetScreenWidth() - 256) / 2, GetScreenHeight() / 5 * 3, 64, 256, "START"))
 	{
@@ -341,7 +371,7 @@ bool main_menu(int& row, int& column, int& mines)
 
 // ================================================================================================
 
-void draw_text_box(float pos_x, float pos_y, float height, float width, std::string text)
+void draw_text_box(float pos_x, float pos_y, float height, float width, std::string text, std::string& data, int& id, int box_id)
 {
 	Rectangle rect = { pos_x, pos_y, width, height };
 
@@ -352,25 +382,56 @@ void draw_text_box(float pos_x, float pos_y, float height, float width, std::str
 	float text_x = rect.x + (rect.width - text_size) / 2.0f;
 	float text_y = rect.y - font_size - 10.0f;
 
-	DrawText(text.c_str(), text_x, text_y, font_size, BLACK);
-	DrawRectangleRec(rect, GRAY);
-	DrawRectangleLinesEx(rect, 2, DARKGRAY);
-
 	Vector2 position = GetMousePosition();
 
+	// hovering over box
 	if (position.x >= rect.x && position.x <= rect.x + rect.width
 		&& position.y >= rect.y && position.y <= rect.y + rect.height)
 	{
 		DrawRectangleRec(rect, LIGHTGRAY);
 		DrawRectangleLinesEx(rect, 2, GRAY);
+
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+			id = box_id;
 	}
 	else
 	{
 		DrawRectangleRec(rect, GRAY);
 		DrawRectangleLinesEx(rect, 2, DARKGRAY);
 	}
-
+	
+	// label
 	DrawText(text.c_str(), text_x, text_y, font_size, BLACK);
+
+	// selected
+	if (id == box_id)
+	{
+		// input
+		if (IsKeyPressed(KEY_BACKSPACE) && !data.empty())
+			data.pop_back();
+
+		int key = GetCharPressed();
+
+		if (key >= '0' && key <= '9')
+			data += static_cast<char>(key);
+
+		int data_width = MeasureText(data.c_str(), font_size);
+	}
+
+	// data inside the box
+	float data_x = rect.x + 10.0f;
+	float data_y = rect.y + (rect.height - font_size) / 2.0f;
+
+	DrawText(data.c_str(), data_x, data_y, font_size, BLACK);
+
+	// selected
+	if (id == box_id && static_cast<int>(GetTime() * 2) % 2 == 0)
+	{
+		// blinking cursor
+		int data_width = MeasureText(data.c_str(), font_size);
+
+		DrawLine(data_x + data_width + 2, rect.y + 10, data_x + data_width + 2, rect.y + rect.height - 10, BLACK);
+	}
 }
 
 // ================================================================================================
