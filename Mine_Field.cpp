@@ -49,7 +49,7 @@ void Mine_Field::set_num_row(int rows)
 		num_row = rows;
 
 	else
-		throw std::invalid_argument("invalid rows entered (0 - 50)");
+		throw std::invalid_argument("invalid rows entered (5 - 50)");
 }
 
 void Mine_Field::set_num_column(int columns)
@@ -58,7 +58,7 @@ void Mine_Field::set_num_column(int columns)
 		num_column = columns;
 
 	else
-		throw std::invalid_argument("invalid columns entered (0 - 50)");
+		throw std::invalid_argument("invalid columns entered (5 - 50)");
 }
 
 void Mine_Field::set_mine_count(int mines)
@@ -67,7 +67,7 @@ void Mine_Field::set_mine_count(int mines)
 		mine_count = mines;
 
 	else
-		throw std::invalid_argument("invalid mines entered (0 - " + std::to_string(num_row * num_column - 9) + ")");
+		throw std::invalid_argument("invalid mines entered (1 - " + std::to_string(num_row * num_column - 9) + ")");
 }
 
 void Mine_Field::set_game_over(bool is_game_over)

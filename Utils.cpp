@@ -245,16 +245,20 @@ bool main_menu(int& row, int& column, int& mines, int& id)
 	std::string column_string = std::to_string(column);
 	std::string mines_string = std::to_string(mines);
 
-	draw_text_box((GetScreenWidth() - 128) / 4 * 1, GetScreenHeight() / 3, 64, 128, "Row (5 - 50)", row_string, id, 0);
-	draw_text_box((GetScreenWidth() - 128) / 4 * 2, GetScreenHeight() / 3, 64, 128, "Column (5 - 50)", column_string, id, 1);
+	static bool row_valid{ true };
+	static bool column_valid{ true };
+	static bool mines_valid{ true };
+
+	draw_text_box((GetScreenWidth() - 128) / 4 * 1, GetScreenHeight() / 3, 64, 128, "Row (5 - 50)", row_string, id, 0); // row input
+	draw_text_box((GetScreenWidth() - 128) / 4 * 2, GetScreenHeight() / 3, 64, 128, "Column (5 - 50)", column_string, id, 1); // column input
 
 	int valid_mine_count = row * column - 9;
 	if (valid_mine_count < 0)
 		valid_mine_count = 0;
 
-	draw_text_box((GetScreenWidth() - 128) / 4 * 3, GetScreenHeight() / 3, 64, 128, "Mine Count (1 - " + std::to_string(valid_mine_count) + ")", mines_string, id, 2);
+	draw_text_box((GetScreenWidth() - 128) / 4 * 3, GetScreenHeight() / 3, 64, 128, "Mine Count (1 - " + std::to_string(valid_mine_count) + ")", mines_string, id, 2); // mine count input
 
-	int key = GetKeyPressed();
+	int key = GetKeyPressed(); // arrow key box movement
 
 	if (key == KEY_RIGHT)
 	{
@@ -267,6 +271,7 @@ bool main_menu(int& row, int& column, int& mines, int& id)
 			id = 2;
 	}
 
+	// try catch input handeling
 	try
 	{
 		row = std::stoi(row_string);
@@ -294,12 +299,47 @@ bool main_menu(int& row, int& column, int& mines, int& id)
 		mines = 0;
 	}
 
-	if (draw_button_box((GetScreenWidth() - 256) / 2, GetScreenHeight() / 5 * 3, 64, 256, "START"))
+	// error massages
+	if (!row_valid) // row
 	{
-		return true;
+		std::string text = "Invalid Row count entered ( 0 - 50)";
+		int text_size = MeasureText(text.c_str(), 30.0f);
+
+		DrawText(text.c_str(), (GetScreenWidth() - text_size) / 2, GetScreenHeight() / 7 * 5, 30.0f, RED);
 	}
-	else
+
+	if (!column_valid) // column
 	{
-		return false;
+		std::string text = "Invalid Column count entered ( 0 - 50)";
+		int text_size = MeasureText(text.c_str(), 30.0f);
+
+		DrawText(text.c_str(), (GetScreenWidth() - text_size) / 2, GetScreenHeight() / 7 * 5 + 32, 30.0f, RED);
 	}
+
+	if (!mines_valid) // mines
+	{
+		std::string text = "Invalid Mine count entered ( 0 - " + std::to_string(valid_mine_count) + " )";
+		int text_size = MeasureText(text.c_str(), 30.0f);
+
+		DrawText(text.c_str(), (GetScreenWidth() - text_size) / 2, GetScreenHeight() / 7 * 5 + 64, 30.0f, RED);
+	}
+
+	// start button
+	if (draw_button_box((GetScreenWidth() - 256) / 2, GetScreenHeight() / 5 * 3, 64, 256, "START")) 
+	{
+		// range handeling
+		if (row < 5 || row > 50)
+			row_valid = false;
+
+		if (column < 5 || column > 50)
+			column_valid = false;
+
+		if (mines < 1 || mines > valid_mine_count)
+			mines_valid = false;
+
+		if (row_valid && column_valid && mines_valid)
+			return true;
+	}
+
+	return false;
 }
