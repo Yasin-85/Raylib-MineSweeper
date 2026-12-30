@@ -17,3 +17,7 @@ void draw_text_box(float pos_x, float pos_y, float height, float width, std::str
 bool draw_button_box(float pos_x, float pos_y, float height, float width, std::string text);
 
 bool main_menu(int& row, int& column, int& mines, int& id);
+
+void update_camera_offset(Camera2D& camera);
+
+void HUD();

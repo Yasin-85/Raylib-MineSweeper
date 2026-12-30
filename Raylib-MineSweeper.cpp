@@ -60,7 +60,7 @@ int main()
 
 			Camera2D camera;
 			camera.target = { mine_field.get_num_column() * 16 / 2.0f, mine_field.get_num_row() * 16 / 2.0f };
-			camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
+			update_camera_offset(camera);
 			camera.rotation = 0;
 			camera.zoom = 4.0f;
 			handle_camera_zoom(mine_field, { 0, 0 }, camera);
@@ -79,7 +79,7 @@ int main()
 
 					if (current_width != previous_width || current_height != previous_height)
 					{
-						camera.offset = { current_width / 2.0f, current_height / 2.0f };
+						update_camera_offset(camera);
 
 						handle_camera_zoom(mine_field, { 0, 0 }, camera);
 						handle_camera_movement(mine_field, { 0, 0 }, camera);
@@ -151,8 +151,6 @@ int main()
 					}
 				}
 
-				camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
-
 				// ========================================================================================
 
 				// draw
@@ -160,12 +158,17 @@ int main()
 
 				ClearBackground(LIGHTGRAY);
 
+				// restrict camera rendering to the area below the HUD
+				BeginScissorMode(0, 192, GetScreenWidth(), GetScreenHeight() - 192);
+
 				BeginMode2D(camera);
-
-				DrawFPS(GetScreenWidth() - 25, 5);
 				mine_field.draw_field();
-
 				EndMode2D();
+
+				EndScissorMode();
+
+				// draw HUD independently
+				HUD();
 
 				EndDrawing();
 			}

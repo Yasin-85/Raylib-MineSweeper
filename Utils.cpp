@@ -65,13 +65,15 @@ Vector2 handle_mouse_input(int& mouse_key, double& press_time, bool& is_pressed,
 
 void handle_camera_movement(Mine_Field& mine_field, Vector2 movement, Camera2D& camera)
 {
+	constexpr float HUD_HEIGHT = 192.0f;
+
 	// calculating the entire field's height and width
 	float field_width = mine_field.get_num_column() * 16.0f;
 	float field_height = mine_field.get_num_row() * 16.0f;
 
 	// calculating 
 	float half_screen_width = GetScreenWidth() / (2.0f * camera.zoom);
-	float half_screen_height = GetScreenHeight() / (2.0f * camera.zoom);
+	float half_screen_height = (GetScreenHeight() - HUD_HEIGHT) / (2.0f * camera.zoom);
 
 	camera.target.x -= movement.x / camera.zoom;
 	camera.target.y -= movement.y / camera.zoom;
@@ -101,11 +103,13 @@ void handle_camera_movement(Mine_Field& mine_field, Vector2 movement, Camera2D& 
 
 void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera)
 {
+	constexpr float HUD_HEIGHT = 192.0f;
+
 	float field_width = mine_field.get_num_column() * 16.0f;
 	float field_height = mine_field.get_num_row() * 16.0f;
 
 	float min_zoom_width = GetScreenWidth() / field_width;
-	float min_zoom_height = GetScreenHeight() / field_height;
+	float min_zoom_height = GetScreenHeight() - HUD_HEIGHT / field_height;
 
 	float min_zoom = std::min(min_zoom_width, min_zoom_height);
 
@@ -348,4 +352,28 @@ bool main_menu(int& row, int& column, int& mines, int& id)
 	}
 
 	return false;
+}
+
+// ================================================================================================
+
+void update_camera_offset(Camera2D& camera)
+{
+	constexpr float HUD_HEIGHT = 192.0f;
+
+	camera.offset.x = GetScreenWidth() / 2.0f;
+	camera.offset.y = HUD_HEIGHT + (GetScreenHeight() - HUD_HEIGHT) / 2.0f;
+}
+
+// ================================================================================================
+
+void HUD()
+{
+	Rectangle rect;
+	rect.x = 0;
+	rect.y = 0;
+	rect.width = GetScreenWidth();
+	rect.height = 192;
+
+	DrawRectangleRec(rect, GRAY);
+	DrawRectangleLinesEx(rect, 2, DARKGRAY);
 }
