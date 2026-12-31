@@ -41,6 +41,11 @@ int Mine_Field::get_revealed_tile()
 	return revealed_tile;
 }
 
+int Mine_Field::get_flag_count()
+{
+	return flag_count;
+}
+
 // ================================================================================================
 
 void Mine_Field::set_num_row(int rows)
@@ -89,6 +94,18 @@ void Mine_Field::set_revealed_tile(int tiles_revealed)
 	else
 	{
 		throw std::runtime_error("invalid tiles revealed");
+	}
+}
+
+void Mine_Field::set_flag_count(int flags)
+{
+	if (flags >= 0 && flags <= num_row * num_column)
+	{
+		flag_count = flags;
+	}
+	else
+	{
+		throw std::runtime_error("invalid flag count");
 	}
 }
 
@@ -163,12 +180,13 @@ void Mine_Field::random_mine_placement(int revealed_row, int revealed_column)
 	reveal_tile(revealed_row, revealed_column);
 }
 
-void Mine_Field::tile_is_clicked(int row, int column)
+void Mine_Field::tile_is_clicked(int row, int column, int& elapsed_time)
 {
 	Tile& tile = field[row][column];
 
 	if (first_click)
 	{
+		elapsed_time = GetTime();
 		first_click = false;
 		random_mine_placement(row, column);
 		return;
@@ -230,7 +248,7 @@ void Mine_Field::reveal_tile(int row, int column)
 		if (tile.get_adjacent_mines() == 0)
 		{
 			// adding all neighbouring tiles to the queue
-			cycle_around_tile(current_row, current_column,[this, &tiles_to_reveal](int row, int column)
+			cycle_around_tile(current_row, current_column, [this, &tiles_to_reveal](int row, int column)
 				{
 					Tile& tile = field[row][column];
 					if (!tile.get_is_revealed())
@@ -248,7 +266,7 @@ void Mine_Field::increment_revealed_tile()
 void Mine_Field::chord_tile(int row, int column)
 {
 	Tile& tile = field[row][column];
-	
+
 	if (!tile.get_is_revealed())
 		return;
 
@@ -298,11 +316,23 @@ void Mine_Field::flag_tile(int row, int column)
 	if (tile.flip_flag_bool())
 	{
 		cycle_around_tile(row, column, [this](int row, int column) {field[row][column].increment_adjacent_flags();});
+		increment_flag_count();
 	}
 	else
 	{
 		cycle_around_tile(row, column, [this](int row, int column) {field[row][column].decrement_adjacent_flags();});
+		decremen_flag_count();
 	}
+}
+
+void Mine_Field::increment_flag_count()
+{
+	set_flag_count(flag_count + 1);
+}
+
+void Mine_Field::decremen_flag_count()
+{
+	set_flag_count(flag_count - 1);
 }
 
 void Mine_Field::game_is_over(Tile& tile)
@@ -324,8 +354,9 @@ void Mine_Field::game_is_over()
 
 void Mine_Field::reset_game()
 {
-	game_over = false;
+	game_over = false;  
 	first_click = true;
+	set_flag_count(0);
 
 	field.clear();
 	field.resize(num_row);

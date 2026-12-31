@@ -208,6 +208,34 @@ void draw_text_box(float pos_x, float pos_y, float height, float width, std::str
 
 // ================================================================================================
 
+void draw_text_box(float pos_x, float pos_y, float height, float width, std::string text, std::string& data)
+{
+	Rectangle rect = { pos_x, pos_y, width, height };
+
+	float font_size = 30.0f;
+
+	int text_size = MeasureText(text.c_str(), font_size);
+
+	float text_x = rect.x + (rect.width - text_size) / 2.0f;
+	float text_y = rect.y - font_size - 10.0f;
+
+	Vector2 position = GetMousePosition();
+
+		DrawRectangleRec(rect, GRAY);
+		DrawRectangleLinesEx(rect, 2, DARKGRAY);
+
+	// label
+	DrawText(text.c_str(), text_x, text_y, font_size, BLACK);
+
+	// data inside the box
+	float data_x = rect.x + 10.0f;
+	float data_y = rect.y + (rect.height - font_size) / 2.0f;
+
+	DrawText(data.c_str(), data_x, data_y, font_size, BLACK);
+}
+
+// ================================================================================================
+
 bool draw_button_box(float pos_x, float pos_y, float height, float width, std::string text)
 {
 	Rectangle rect = { pos_x, pos_y, width, height };
@@ -366,8 +394,13 @@ void update_camera_offset(Camera2D& camera)
 
 // ================================================================================================
 
-void HUD()
+bool HUD(int mine_count, int time_elapsed)
 {
+	std::string mines = std::to_string(mine_count);
+	int time;
+	time_elapsed == -1 ? time = 0 : time = GetTime() - time_elapsed;
+	std::string seconds = std::to_string(time);
+
 	Rectangle rect;
 	rect.x = 0;
 	rect.y = 0;
@@ -376,4 +409,9 @@ void HUD()
 
 	DrawRectangleRec(rect, GRAY);
 	DrawRectangleLinesEx(rect, 2, DARKGRAY);
+
+	draw_text_box((GetScreenWidth() - 64) / 5, (192 - 64) / 2.0f, 64, 64, "Mines", mines);
+	draw_text_box((GetScreenWidth() - 64) / 5 * 4, (192 - 64) / 2.0f, 64, 64, "Time Elapsed", seconds);
+
+	return draw_button_box((GetScreenWidth() - 128) / 2.0f, (192 - 128) / 2.0f, 128, 128, "Restart");
 }

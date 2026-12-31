@@ -56,6 +56,8 @@ int main()
 				EndDrawing();
 			}
 
+			// ====================================================================================
+
 			Mine_Field mine_field(row, column, mines);
 
 			Camera2D camera;
@@ -65,10 +67,14 @@ int main()
 			camera.zoom = 4.0f;
 			handle_camera_zoom(mine_field, { 0, 0 }, camera);
 
+			static bool was_maximized = IsWindowMaximized();
+			static int elapsed_time{ -1 };
+
 			// gameplay
 			while (!WindowShouldClose())
 			{
 				// update
+
 				// fullscreen handeling
 				if (IsKeyPressed(KEY_F11))
 				{
@@ -89,66 +95,63 @@ int main()
 					}
 				}
 
+				// maximized handeling
+				if (was_maximized != IsWindowMaximized())
+				{
+					update_camera_offset(camera);
+					was_maximized = IsWindowMaximized();
+				}
+
 				int mouse_key{ -3 };
 
 				Vector2 position = handle_mouse_input(mouse_key, press_time, is_pressed, button);
 
-				if (mine_field.get_game_over())
+				switch (mouse_key)
 				{
-					int key = GetKeyPressed();
+				case MOUSE_BUTTON_LEFT:
+				{
+					if (position.y <= 192)
+						break;
 
-					if (mouse_key == MOUSE_BUTTON_LEFT || key == KEY_SPACE)
+						// grid tile is clicked
+						position = GetScreenToWorld2D(position, camera);
+
+						int row = (int)(position.y / 16);
+						int column = (int)(position.x / 16);
+
+						if (row >= 0 && row < mine_field.get_num_row() && 
+							column >= 0 && column < mine_field.get_num_column())
+						{
+							mine_field.tile_is_clicked(row, column, elapsed_time);
+						}
+				}
+				break;
+
+				case MOUSE_BUTTON_RIGHT:
+				{
+					if (position.y <= 192)
+						break;
+
+					position = GetScreenToWorld2D(position, camera);
+
+					int row = (int)(position.y / 16);
+					int column = (int)(position.x / 16);
+
+					if (row >= 0 && row < mine_field.get_num_row() &&
+						column >= 0 && column < mine_field.get_num_column())
 					{
-						mine_field.reset_game();
-
-						// Reset mouse input state so the next click is fresh.
-						is_pressed = false;
-						button = -3;
-						mouse_key = -3;
+						mine_field.flag_tile(row, column);
 					}
 				}
-				else
-				{
-					switch (mouse_key)
-					{
-					case MOUSE_BUTTON_LEFT:
-					{
-						position = GetScreenToWorld2D(position, camera);
+				break;
 
-						int row = (int)(position.y / 16);
-						int column = (int)(position.x / 16);
-
-						if (row >= 0 && row < mine_field.get_num_row() &&
-							column >= 0 && column < mine_field.get_num_column())
-						{
-							mine_field.tile_is_clicked(row, column);
-						}
-					}
+				case -1:
+					handle_camera_movement(mine_field, position, camera);
 					break;
 
-					case MOUSE_BUTTON_RIGHT:
-					{
-						position = GetScreenToWorld2D(position, camera);
-
-						int row = (int)(position.y / 16);
-						int column = (int)(position.x / 16);
-
-						if (row >= 0 && row < mine_field.get_num_row() &&
-							column >= 0 && column < mine_field.get_num_column())
-						{
-							mine_field.flag_tile(row, column);
-						}
-					}
+				case -2:
+					handle_camera_zoom(mine_field, position, camera);
 					break;
-
-					case -1:
-						handle_camera_movement(mine_field, position, camera);
-						break;
-
-					case -2:
-						handle_camera_zoom(mine_field, position, camera);
-						break;
-					}
 				}
 
 				// ========================================================================================
@@ -168,7 +171,16 @@ int main()
 				EndScissorMode();
 
 				// draw HUD independently
-				HUD();
+				if (HUD(mine_field.get_mine_count() - mine_field.get_flag_count(), elapsed_time))
+				{
+					mine_field.reset_game();
+
+					// Reset mouse input state so the next click is fresh.
+					is_pressed = false;
+					button = -3;
+					mouse_key = -3;
+					elapsed_time = -1;
+				}
 
 				EndDrawing();
 			}

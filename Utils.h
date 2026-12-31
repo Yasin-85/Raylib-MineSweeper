@@ -14,10 +14,12 @@ void handle_camera_zoom(Mine_Field& mine_field, Vector2 zoom, Camera2D& camera);
 
 void draw_text_box(float pos_x, float pos_y, float height, float width, std::string text, std::string& data, int& id, int box_id);
 
+void draw_text_box(float pos_x, float pos_y, float height, float width, std::string text, std::string& data);
+
 bool draw_button_box(float pos_x, float pos_y, float height, float width, std::string text);
 
 bool main_menu(int& row, int& column, int& mines, int& id);
 
 void update_camera_offset(Camera2D& camera);
 
-void HUD();
+bool HUD(int mine_count, int time_elapsed);
