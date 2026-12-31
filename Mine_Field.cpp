@@ -134,7 +134,7 @@ void Mine_Field::cycle_around_tile(int row, int column, std::function<void(int r
 	}
 }
 
-void Mine_Field::random_mine_placement(int revealed_row, int revealed_column)
+void Mine_Field::random_mine_placement(int revealed_row, int revealed_column, int& elapsed_time)
 {
 	std::vector<int> available_tiles;
 
@@ -177,7 +177,8 @@ void Mine_Field::random_mine_placement(int revealed_row, int revealed_column)
 
 	UnloadRandomSequence(sequence);
 
-	reveal_tile(revealed_row, revealed_column);
+	elapsed_time = GetTime();
+	reveal_tile(revealed_row, revealed_column, elapsed_time);
 }
 
 void Mine_Field::tile_is_clicked(int row, int column, int& elapsed_time)
@@ -186,23 +187,22 @@ void Mine_Field::tile_is_clicked(int row, int column, int& elapsed_time)
 
 	if (first_click)
 	{
-		elapsed_time = GetTime();
 		first_click = false;
-		random_mine_placement(row, column);
+		random_mine_placement(row, column, elapsed_time);
 		return;
 	}
 
 	if (tile.get_is_revealed())
 	{
-		chord_tile(row, column);
+		chord_tile(row, column, elapsed_time);
 	}
 	else
 	{
-		reveal_tile(row, column);
+		reveal_tile(row, column, elapsed_time);
 	}
 }
 
-void Mine_Field::reveal_tile(int row, int column)
+void Mine_Field::reveal_tile(int row, int column, int& elapsed_time)
 {
 	// skip on being flagged or already revealed
 	if (field[row][column].get_is_flagged() || field[row][column].get_is_revealed())
@@ -235,12 +235,14 @@ void Mine_Field::reveal_tile(int row, int column)
 		if (tile.get_is_mine())
 		{
 			// game over logic
+			elapsed_time = GetTime();
 			game_is_over(tile);
 			continue;
 		}
 
 		if (revealed_tile == (num_column * num_row) - mine_count)
 		{
+			elapsed_time = GetTime();
 			game_is_over();
 			continue;
 		}
@@ -263,7 +265,7 @@ void Mine_Field::increment_revealed_tile()
 	set_revealed_tile(revealed_tile + 1);
 }
 
-void Mine_Field::chord_tile(int row, int column)
+void Mine_Field::chord_tile(int row, int column, int& elapsed_time)
 {
 	Tile& tile = field[row][column];
 
@@ -273,7 +275,7 @@ void Mine_Field::chord_tile(int row, int column)
 	if (tile.get_adjacent_flags() != tile.get_adjacent_mines())
 		return;
 
-	cycle_around_tile(row, column, [this](int row, int column) {reveal_tile(row, column);});
+	cycle_around_tile(row, column, [this, &elapsed_time](int row, int column) {reveal_tile(row, column, elapsed_time);});
 }
 
 void Mine_Field::reveal_all_bombs()

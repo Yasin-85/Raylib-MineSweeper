@@ -22,4 +22,4 @@ bool main_menu(int& row, int& column, int& mines, int& id);
 
 void update_camera_offset(Camera2D& camera);
 
-bool HUD(int mine_count, int time_elapsed);
+bool HUD(int mine_count, int time_elapsed, bool is_over);

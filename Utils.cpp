@@ -394,11 +394,14 @@ void update_camera_offset(Camera2D& camera)
 
 // ================================================================================================
 
-bool HUD(int mine_count, int time_elapsed)
+bool HUD(int mine_count, int time_elapsed, bool is_over)
 {
 	std::string mines = std::to_string(mine_count);
-	int time;
-	time_elapsed == -1 ? time = 0 : time = GetTime() - time_elapsed;
+	static int time;
+
+	if (!is_over)
+		time = time_elapsed == -1 ? 0 : GetTime() - time_elapsed;
+	
 	std::string seconds = std::to_string(time);
 
 	Rectangle rect;

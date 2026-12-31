@@ -174,7 +174,7 @@ int main()
 				EndScissorMode();
 
 				// draw HUD independently
-				if (HUD(mine_field.get_mine_count() - mine_field.get_flag_count(), elapsed_time))
+				if (HUD(mine_field.get_mine_count() - mine_field.get_flag_count(), elapsed_time, mine_field.get_game_over()))
 				{
 					mine_field.reset_game();
 

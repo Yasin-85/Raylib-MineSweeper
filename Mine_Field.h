@@ -42,11 +42,11 @@ public:
 	void set_flag_count(int flags);
 
 	void cycle_around_tile(int row, int column, std::function<void(int row, int column)> lambda_function);
-	void random_mine_placement(int revealed_rew, int revealed_column);
+	void random_mine_placement(int revealed_rew, int revealed_column, int& elapsed_time);
 	void tile_is_clicked(int row, int column, int& elapsed_time);
-	void reveal_tile(int row, int column);
+	void reveal_tile(int row, int column, int& elapsed_time);
 	void increment_revealed_tile();
-	void chord_tile(int row, int column);
+	void chord_tile(int row, int column, int& elapsed_time);
 	void reveal_all_bombs();
 	void flag_all_bombs();
 	void flag_tile(int row, int column);
