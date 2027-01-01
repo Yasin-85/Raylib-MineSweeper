@@ -394,7 +394,7 @@ void update_camera_offset(Camera2D& camera)
 
 // ================================================================================================
 
-bool HUD(int mine_count, int time_elapsed, bool is_over)
+int HUD(int mine_count, int time_elapsed, bool is_over)
 {
 	std::string mines = std::to_string(mine_count);
 	static int time;
@@ -416,5 +416,13 @@ bool HUD(int mine_count, int time_elapsed, bool is_over)
 	draw_text_box((GetScreenWidth() - 64) / 5, (192 - 64) / 2.0f, 64, 64, "Mines", mines);
 	draw_text_box((GetScreenWidth() - 64) / 5 * 4, (192 - 64) / 2.0f, 64, 64, "Time Elapsed", seconds);
 
-	return draw_button_box((GetScreenWidth() - 128) / 2.0f, (192 - 128) / 2.0f, 128, 128, "Restart");
+	int id = -1;
+
+	if (draw_button_box((GetScreenWidth() - 128) / 5 * 2, (192 - 128) / 2, 128, 128, "Restart"))
+		id = 0;
+
+	if (draw_button_box((GetScreenWidth() - 128) / 5 * 3, (192 - 128) / 2, 128, 128, "Go Back"))
+		id = 1;
+
+	return id;
 }

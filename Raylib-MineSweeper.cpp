@@ -26,6 +26,7 @@ int main()
 	{
 		while (!WindowShouldClose())
 		{
+			main_menu:
 			// main menu
 			while (!WindowShouldClose())
 			{
@@ -174,15 +175,38 @@ int main()
 				EndScissorMode();
 
 				// draw HUD independently
-				if (HUD(mine_field.get_mine_count() - mine_field.get_flag_count(), elapsed_time, mine_field.get_game_over()))
+				int button;
+				button = HUD(mine_field.get_mine_count() - mine_field.get_flag_count(), elapsed_time, mine_field.get_game_over());
+
+				switch (button)
 				{
+				case 0:
 					mine_field.reset_game();
 
-					// Reset mouse input state so the next click is fresh.
+					// Reset mouse input state so the next click is fresh
 					is_pressed = false;
 					button = -3;
 					mouse_key = -3;
 					elapsed_time = -1;
+
+					break;
+
+
+				case 1:
+					mine_field.reset_game();
+
+					// Reset mouse input state so the next click is fresh
+					is_pressed = false;
+					button = -3;
+					mouse_key = -3;
+					elapsed_time = -1;
+
+					goto main_menu;
+
+					break;
+
+				default:
+					break;
 				}
 
 				EndDrawing();
