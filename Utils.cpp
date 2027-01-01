@@ -308,7 +308,7 @@ bool main_menu(int& row, int& column, int& mines, int& id)
 	{
 		row = std::stoi(row_string);
 	}
-	catch (std::exception& e)
+	catch (std::exception)
 	{
 		row = 0;
 	}
@@ -317,7 +317,7 @@ bool main_menu(int& row, int& column, int& mines, int& id)
 	{
 		column = std::stoi(column_string);
 	}
-	catch (std::exception& e)
+	catch (std::exception)
 	{
 		column = 0;
 	}
@@ -326,7 +326,7 @@ bool main_menu(int& row, int& column, int& mines, int& id)
 	{
 		mines = std::stoi(mines_string);
 	}
-	catch (std::exception& e)
+	catch (std::exception)
 	{
 		mines = 0;
 	}
